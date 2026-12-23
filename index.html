@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Расшифровщик-комбайн · Kriper2004 ARG</title>
+<style>
+:root{
+  color-scheme:dark; scrollbar-color:#3a4a2f #070906;
+  --bg:#0a0c09; --panel:#10140e; --panel2:#0d100b; --line:#263020; --line2:#3a4a2f;
+  --text:#c8d0b6; --dim:#6f7d60; --amber:#ffb000; --amber2:#c98a00; --green:#6dff4a; --green2:#2f9e1e;
+  --red:#ff5c4d; --mono:ui-monospace,"Cascadia Mono","Cascadia Code",Consolas,"DejaVu Sans Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.45;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.13) 3px);}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;border-bottom:1px dashed var(--line2);padding-bottom:10px;margin-bottom:14px}
+h1{margin:0;font-size:22px;letter-spacing:.06em;color:var(--amber);text-shadow:0 0 12px rgba(255,176,0,.35);overflow-wrap:anywhere}
+h1 small{display:block;font-size:11px;letter-spacing:.18em;color:var(--dim);font-weight:400;text-shadow:none}
+.stamp{margin-left:auto;border:2px solid var(--red);color:var(--red);padding:2px 10px;font-size:11px;letter-spacing:.2em;transform:rotate(-3deg);opacity:.85;white-space:nowrap}
+.privacy{flex-basis:100%;color:var(--dim);font-size:12px}
+.privacy b{color:var(--green);font-weight:400}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:3px;min-width:0;position:relative}
+.panel>h2{margin:0;padding:7px 10px;font-size:12px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line);background:var(--panel2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel>h2 .r{margin-left:auto;color:var(--dim);letter-spacing:.04em;text-transform:none}
+.body{padding:10px}
+textarea,input[type=text],select{width:100%;background:#070906;color:var(--green);border:1px solid var(--line2);border-radius:2px;font-family:var(--mono);font-size:16px;padding:8px;outline:none}
+textarea{min-height:120px;resize:vertical;display:block;overflow-wrap:anywhere}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--amber2);box-shadow:0 0 0 1px rgba(255,176,0,.25)}
+select{color:var(--text);font-size:14px}
+label.f{display:block;color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font-family:var(--mono);font-size:14px;cursor:pointer;border-radius:2px;border:1px solid var(--line2);background:#141a10;color:var(--text);padding:8px 12px}
+button:hover{border-color:var(--amber2);color:var(--amber)}
+button.go{background:var(--amber);color:#150f00;border-color:var(--amber);font-weight:700;letter-spacing:.08em;padding:10px 18px}
+button.go:hover{background:#ffc53d;color:#150f00}
+button:disabled{opacity:.4;cursor:default}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);padding:6px 9px;border-radius:2px;cursor:pointer;user-select:none;color:var(--dim);font-size:13px}
+.chk input{position:absolute;opacity:0;width:0;height:0}
+.chk i{width:9px;height:9px;border:1px solid var(--dim);display:inline-block;font-style:normal}
+.chk:has(input:checked){color:var(--green);border-color:var(--green2)}
+.chk:has(input:checked) i{background:var(--green);border-color:var(--green);box-shadow:0 0 6px var(--green)}
+.chk:has(input:focus-visible){outline:1px solid var(--amber)}
+.optlab{color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.hints{display:flex;flex-wrap:wrap;gap:6px}
+.hint{border:1px dashed var(--amber2);color:var(--amber);padding:3px 8px;font-size:12px;border-radius:2px;overflow-wrap:anywhere;max-width:100%}
+.hint.none{border-color:var(--line2);color:var(--dim)}
+.term{background:#050704;height:340px;overflow-y:auto;overflow-x:hidden;padding:8px 10px;font-size:12.5px;border-bottom:1px solid var(--line)}
+.term div{white-space:pre-wrap;overflow-wrap:anywhere;color:#5d6b50}
+.term .sys{color:var(--amber)}
+.term .hit{color:var(--green);text-shadow:0 0 8px rgba(109,255,74,.35)}
+.term .warm{color:#a9b78f}
+.term .bin{color:#7fb7c9}
+.term .err{color:var(--red)}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--green);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.prog{padding:8px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 140px;height:12px;border:1px solid var(--line2);background:#070906;position:relative;min-width:100px}
+.bar>span{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--green) 0 6px,transparent 6px 8px);box-shadow:0 0 10px rgba(109,255,74,.4)}
+.cnt{color:var(--dim);font-size:12px;white-space:nowrap}
+.cnt b{color:var(--green);font-weight:400}
+.led{width:9px;height:9px;border-radius:50%;background:#33402a;display:inline-block}
+.led.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:bl .6s steps(1) infinite}
+.card{border:1px solid var(--line);border-left:3px solid var(--line2);background:var(--panel2);margin-bottom:8px;min-width:0}
+.card.s3{border-left-color:var(--green)}
+.card.s2{border-left-color:var(--amber)}
+.card.s1{border-left-color:#555f49;opacity:.8}
+.card.new{animation:flash .9s ease-out}
+@keyframes flash{0%{background:#1e3312}100%{background:var(--panel2)}}
+.ch{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 8px;border-bottom:1px dotted var(--line)}
+.rank{color:var(--dim)}
+.score{min-width:34px;text-align:center;padding:1px 5px;border:1px solid currentColor;font-weight:700}
+.s3 .score{color:var(--green)} .s2 .score{color:var(--amber)} .s1 .score{color:var(--dim)}
+.chain{color:var(--amber);flex:1 1 120px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+.ch button{padding:3px 8px;font-size:12px}
+.out{margin:0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#e6eed6;font-family:var(--mono);font-size:14px;max-height:180px;overflow-y:auto}
+.s3 .out{color:#eaffdf}
+.seg{padding:0 8px 8px;color:var(--green);font-size:12.5px;overflow-wrap:anywhere}
+.note{padding:0 8px 8px;color:#7fb7c9;font-size:12.5px;overflow-wrap:anywhere}
+.empty{color:var(--dim);padding:6px 2px}
+details{color:var(--dim);font-size:12.5px}
+details summary{cursor:pointer;color:var(--amber2)}
+details p{margin:6px 0}
+footer{margin-top:18px;color:var(--dim);font-size:11.5px;border-top:1px dashed var(--line2);padding-top:8px}
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:18px}
+  .stamp{margin-left:0}
+  .term{height:260px}
+  .wrap{padding:10px 8px 30px}
+}
+@media (prefers-reduced-motion:reduce){.cursor,.led.on,.card.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>РАСШИФРОВЩИК-КОМБАЙН<small>KRIPER2004 ARG · ОТДЕЛ ДЕШИФРОВКИ</small></h1>
+  <div class="stamp">ДЕЛО № 204</div>
+  <div class="privacy"><b>●</b> Всё считается прямо в браузере. Текст никуда не отправляется, сеть не используется.</div>
+</header>
+
+<div class="grid">
+  <div class="col">
+    <section class="panel">
+      <h2>01 · Улика <span class="r" id="inlen">0 симв.</span></h2>
+      <div class="body">
+        <textarea id="inp" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Вставь сюда шифр: base64, hex, цифры, морзянку, странный текст…"></textarea>
+        <label class="f" for="ex">Примеры</label>
+        <select id="ex"><option value="">— выбрать пример для проверки —</option></select>
+        <div class="row">
+          <button class="go" id="go">▶ РАСШИФРОВАТЬ</button>
+          <button id="stop" disabled>■ стоп</button>
+          <button id="clr">очистить</button>
+        </div>
+        <div class="row">
+          <span class="optlab">слои:</span>
+          <label class="chk"><input type="radio" name="depth" value="1" checked><i></i>1</label>
+          <label class="chk"><input type="radio" name="depth" value="2"><i></i>2 (цепочки)</label>
+          <span class="optlab">язык:</span>
+          <label class="chk"><input type="checkbox" id="oru" checked><i></i>русский</label>
+          <label class="chk"><input type="checkbox" id="oen" checked><i></i>english</label>
+          <label class="chk"><input type="checkbox" id="ofast"><i></i>быстро</label>
+        </div>
+        <label class="f" for="keys">Ключи (через запятую) — для Виженера, Бофора, XOR</label>
+        <input type="text" id="keys" spellcheck="false" autocapitalize="off" autocomplete="off"
+          value="doronin, kriper, kriper2004, krutoi, larper, cicada, 204, 2004, 0x00FF00, siemens, norilsk, carrier, listen, boss, kinoceh">
+        <details style="margin-top:10px">
+          <summary>как пользоваться</summary>
+          <p>1. Вставь текст улики и нажми «Расшифровать» (или Ctrl+Enter).</p>
+          <p>2. В терминале видно, какой метод сейчас пробуется. Зелёные строки — получилось что-то читаемое.</p>
+          <p>3. Справа — 15 лучших вариантов. Чем выше число, тем больше результат похож на русский или английский текст.</p>
+          <p>4. «2 слоя» — когда шифр завёрнут дважды (например base64, а внутри Цезарь). Работает дольше.</p>
+          <p>5. Новое слово из ARG? Допиши его в ключи через запятую. Русские ключи тоже можно.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>02 · Автоопределение</h2>
+      <div class="body"><div class="hints" id="hints"><span class="hint none">жду улику…</span></div></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="led" id="led"></span> 03 · Терминал <span class="r" id="phase">ожидание</span></h2>
+      <div class="term" id="term" aria-live="off"></div>
+      <div class="prog">
+        <div class="bar"><span id="bar"></span></div>
+        <div class="cnt"><b id="cdone">0</b> / <span id="ctotal">0</span> · находок: <b id="chits">0</b></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel">
+      <h2>04 · Лучшие варианты <span class="r" id="topinfo">топ-15</span></h2>
+      <div class="body" id="top"><div class="empty">Здесь появятся варианты расшифровки, от самого похожего на текст к менее похожим.</div></div>
+    </section>
+  </div>
+</div>
+
+<footer>Расшифровщик-комбайн · один файл, без внешних скриптов · методы: base64/32/58/85, hex, двоичный, десятичные/восьмеричные коды, Морзе (лат/рус), Цезарь, ROT13/47, Атбаш, Виженер, Бофор, Гронсфельд, номера букв, T9, раскладка, URL/HTML/\u, XOR, Бэкон, «изгородь», невидимые символы, кракозябры.</footer>
+</div>
+
+<script>
+'use strict';
+/* ====================== АЛФАВИТЫ И БАЗОВЫЕ ФУНКЦИИ ====================== */
+const LAT='abcdefghijklmnopqrstuvwxyz';
+const RU33='абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+const RU32=RU33.replace('ё','');
+function idxMap(a){const m=new Map();[...a].forEach((c,i)=>m.set(c,i));return m}
+const ALPH={
+  lat:{a:LAT,m:idxMap(LAT),n:'лат'},
+  ru33:{a:RU33,m:idxMap(RU33),n:'рус с ё'},
+  ru32:{a:RU32,m:idxMap(RU32),n:'рус без ё'}
+};
+function subst(text,al,f){
+  let out='',k=0;const n=al.a.length;
+  for(const ch of text){
+    const lo=ch.toLowerCase();const i=al.m.get(lo);
+    if(i===undefined){out+=ch;continue}
+    const j=((f(i,k++)%n)+n)%n;const c=al.a[j];
+    out+=(ch!==lo)?c.toUpperCase():c;
+  }
+  return out;
+}
+const U8E=new TextEncoder();
+const DEC={};
+function decode(label,bytes,fatal){
+  const k=label+(fatal?'!':'');
+  try{
+    if(!DEC[k])DEC[k]=new TextDecoder(label,{fatal:!!fatal});
+    return DEC[k].decode(bytes);
+  }catch(e){return null}
+}
+const SB={};
+function sbTable(enc){
+  if(SB[enc]!==undefined)return SB[enc];
+  try{
+    const all=new Uint8Array(256);for(let i=0;i<256;i++)all[i]=i;
+    const s=new TextDecoder(enc).decode(all);
+    const rev=new Map();
+    if(s.length===256){for(let i=0;i<256;i++)rev.set(s.charCodeAt(i),i);SB[enc]=rev}else SB[enc]=null;
+  }catch(e){SB[enc]=null}
+  return SB[enc];
+}
+function encodeSB(text,enc){
+  const rev=sbTable(enc);if(!rev)return null;
+  const b=new Uint8Array(text.length);
+  for(let i=0;i<text.length;i++){
+    const c=text.charCodeAt(i);
+    if(c<0x80){b[i]=c;continue}
+    const v=rev.get(c);if(v===undefined)return null;b[i]=v;
+  }
+  return b;
+}
+function isPrint(c){
+  return (c>=32&&c<127)||c===10||c===13||c===9||(c>=0x400&&c<=0x45f)||(c>=0xA0&&c<=0xFF)||
+         (c>=0x2010&&c<=0x2044)||c===0x2116||c===0x20ac||(c>=0x2190&&c<=0x21ff);
+}
+function printRatio(t){if(!t.length)return 0;let p=0;for(let i=0;i<t.length;i++)if(isPrint(t.charCodeAt(i)))p++;return p/t.length}
+function hexOf(b,max){
+  const n=Math.min(b.length,max||b.length);let s='';
+  for(let i=0;i<n;i++)s+=(i?' ':'')+(b[i]<16?'0':'')+b[i].toString(16);
+  return s+(b.length>n?' …':'');
+}
+function magic(b){
+  const n=b.length;if(n<2)return null;
+  const s=(...a)=>a.every((v,i)=>b[i]===v);
+  if(b[0]===0x30&&(b[1]===0x82||b[1]===0x81||b[1]===0x83)&&n>=8)return 'похоже на ASN.1/DER (ключ/сертификат)';
+  if(s(0x89,0x50,0x4e,0x47))return 'картинка PNG';
+  if(s(0xff,0xd8,0xff))return 'картинка JPEG';
+  if(s(0x47,0x49,0x46,0x38))return 'картинка GIF';
+  if(s(0x42,0x4d)&&n>20)return 'возможно картинка BMP';
+  if(s(0x50,0x4b,0x03,0x04)||s(0x50,0x4b,0x05,0x06))return 'архив ZIP (или docx/xlsx/apk)';
+  if(s(0x25,0x50,0x44,0x46))return 'документ PDF';
+  if(s(0x1f,0x8b))return 'сжатие gzip';
+  if(s(0x52,0x61,0x72,0x21))return 'архив RAR';
+  if(s(0x37,0x7a,0xbc,0xaf))return 'архив 7z';
+  if(s(0x4f,0x67,0x67,0x53))return 'аудио OGG';
+  if(s(0x49,0x44,0x33)||(b[0]===0xff&&(b[1]&0xe0)===0xe0&&n>16&&b[1]!==0xff))return 'похоже на аудио MP3';
+  if(s(0x52,0x49,0x46,0x46))return 'контейнер RIFF (WAV/AVI/WEBP)';
+  if(s(0x66,0x4c,0x61,0x43))return 'аудио FLAC';
+  if(n>8&&b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70)return 'видео MP4/MOV';
+  if(s(0x1a,0x45,0xdf,0xa3))return 'видео MKV/WebM';
+  if(s(0x7f,0x45,0x4c,0x46))return 'программа ELF';
+  if(s(0x4d,0x5a)&&n>32)return 'программа EXE (MZ)';
+  if(b[0]===0x78&&(b[1]===0x9c||b[1]===0x01||b[1]===0xda)&&n>6)return 'сжатие zlib';
+  if(s(0x53,0x51,0x4c,0x69,0x74,0x65))return 'база SQLite';
+  if(s(0x00,0x00,0x00,0x07,0x73,0x73,0x68))return 'открытый ключ SSH';
+  return null;
+}
+/* байты -> варианты текста */
+function bytesToTexts(b){
+  if(!b||!b.length)return [];
+  let hi=false;for(let i=0;i<b.length;i++)if(b[i]>=0x80){hi=true;break}
+  const u=decode('utf-8',b,true);
+  if(u!==null){return printRatio(u)>=0.9?[{enc:hi?'UTF-8':'',text:u,strict:true}]:[]}
+  const out=[];
+  const lossy=decode('utf-8',b,false);
+  if(lossy){
+    let rep=0;for(let i=0;i<lossy.length;i++)if(lossy.charCodeAt(i)===0xfffd)rep++;
+    if(rep/lossy.length<=0.15&&(printRatio(lossy)+rep/lossy.length)>=0.95)out.push({enc:'UTF-8 с потерями',text:lossy});
+  }
+  for(const [e,n] of [['windows-1251','cp1251'],['koi8-r','KOI8-R'],['ibm866','cp866']]){
+    const t=decode(e,b,false);
+    if(t&&printRatio(t)>=0.97)out.push({enc:n,text:t});
+  }
+  return out;
+}
+
+/* ====================== ДЕКОДЕРЫ ====================== */
+function b64(s,url){
+  s=s.replace(/\s+/g,'');if(s.length<4)return null;
+  if(url){if(!/[-_]/.test(s))return null;s=s.replace(/-/g,'+').replace(/_/g,'/')}
+  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(s))return null;
+  s=s.replace(/=+$/,'');if(s.length%4===1)return null;
+  while(s.length%4)s+='=';
+  try{const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}catch(e){return null}
+}
+function b32(s){
+  s=s.replace(/[\s=]+/g,'').toUpperCase();
+  if(s.length<8||!/^[A-Z2-7]+$/.test(s))return null;
+  const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,v=0;const out=[];
+  for(const c of s){v=(v<<5)|A.indexOf(c);bits+=5;if(bits>=8){bits-=8;out.push((v>>bits)&255)}}
+  return new Uint8Array(out);
+}
+function b58(s){
+  s=s.trim();if(s.length<6||s.length>600||!/^[1-9A-HJ-NP-Za-km-z]+$/.test(s))return null;
+  const A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let n=0n;for(const c of s)n=n*58n+BigInt(A.indexOf(c));
+  const out=[];while(n>0n){out.unshift(Number(n&255n));n>>=8n}
+  for(const c of s){if(c==='1')out.unshift(0);else break}
+  return new Uint8Array(out);
+}
+function a85(s){
+  s=s.replace(/\s+/g,'');const wrapped=/^<~.*~>$/.test(s);
+  if(wrapped)s=s.slice(2,-2);
+  if(s.length<5||!/^[!-uz]+$/.test(s))return null;
+  if(!wrapped&&/^[A-Za-z]+$/.test(s))return null;
+  const out=[];let i=0;
+  while(i<s.length){
+    if(s[i]==='z'){out.push(0,0,0,0);i++;continue}
+    let chunk=s.slice(i,i+5);i+=5;const pad=5-chunk.length;if(pad===4)return null;
+    chunk+= 'uuuu'.slice(0,pad);
+    let v=0;for(const c of chunk){const d=c.charCodeAt(0)-33;if(d<0||d>84)return null;v=v*85+d}
+    if(v>0xffffffff)return null;
+    const q=[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+    for(let k=0;k<4-pad;k++)out.push(q[k]);
+  }
+  return new Uint8Array(out);
+}
+const Z85A='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
+function z85(s){
+  s=s.replace(/\s+/g,'');if(s.length<5||s.length%5||/^[A-Za-z]+$/.test(s)||/^\d+$/.test(s))return null;
+  const out=[];
+  for(let i=0;i<s.length;i+=5){let v=0;for(let k=0;k<5;k++){const d=Z85A.indexOf(s[i+k]);if(d<0)return null;v=v*85+d}
+    if(v>0xffffffff)return null;out.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255)}
+  return new Uint8Array(out);
+}
+function hexBytes(s){
+  const t=s.replace(/0x|\\x/gi,'').replace(/[\s,:;\-]/g,'');
+  if(t.length<4||t.length%2||!/^[0-9a-fA-F]+$/.test(t))return null;
+  const b=new Uint8Array(t.length/2);
+  for(let i=0;i<b.length;i++)b[i]=parseInt(t.substr(i*2,2),16);
+  return b;
+}
+function binBits(s){const t=s.trim();if(!/^[01\s,]+$/.test(t))return null;const j=t.replace(/[\s,]/g,'');return j.length>=7?j:null}
+function bitsToBytes(bits,w,inv){
+  if(bits.length%w)return null;const out=new Uint8Array(bits.length/w);
+  for(let i=0;i<out.length;i++){let v=parseInt(bits.substr(i*w,w),2);if(inv)v=(~v)&((1<<w)-1);out[i]=v}
+  return out;
+}
+function binGroups(s){
+  const t=s.trim();if(!/^[01\s,]+$/.test(t))return null;
+  const g=t.split(/[\s,]+/).filter(Boolean);
+  if(g.length<2||g.some(x=>x.length>8)||g.every(x=>x.length===8))return null;
+  return new Uint8Array(g.map(x=>parseInt(x,2)));
+}
+/* числа */
+function numSeq(text){
+  const t=text.trim();
+  if(!t||!/^[\d\s,;.\/|:_\-]+$/.test(t)||!/\d/.test(t))return null;
+  const toks=[];const re=/(\d+)|([^\d]+)/g;let m;
+  while((m=re.exec(t))){
+    if(m[1])toks.push(m[1]);
+    else if(/[\/|\n]|\s{2,}/.test(m[2]))toks.push(' ');
+  }
+  return toks;
+}
+function numsPlain(text){const s=numSeq(text);if(!s)return null;const n=s.filter(x=>x!==' ');return n.length>=2?s:null}
+function numsPairs(text){
+  const s=numSeq(text);if(!s)return null;const n=s.filter(x=>x!==' ');
+  if(!n.length||n.some(x=>x.length%2)||!n.some(x=>x.length>2))return null;
+  const out=[];
+  for(const x of s){
+    if(x===' '){out.push(' ');continue}
+    if(out.length&&out[out.length-1]!==' '&&n.length>1)out.push(' ');
+    for(let i=0;i<x.length;i+=2)out.push(x.substr(i,2));
+  }
+  return out;
+}
+function numsToLetters(seq,alpha){
+  if(!seq)return null;let o='';
+  for(const x of seq){if(x===' '){o+=' ';continue}const v=parseInt(x,10);if(v<1||v>alpha.length)return null;o+=alpha[v-1]}
+  return o.toUpperCase();
+}
+function decBytes(text){
+  const s=numsPlain(text);if(!s)return null;const n=s.filter(x=>x!==' ').map(Number);
+  if(n.some(v=>v>255))return null;return new Uint8Array(n);
+}
+function decCodepoints(text){
+  const s=numsPlain(text);if(!s)return null;const n=s.filter(x=>x!==' ').map(Number);
+  if(!n.some(v=>v>255)||n.some(v=>v>0x10ffff||v<9))return null;
+  try{return String.fromCodePoint(...n)}catch(e){return null}
+}
+function decGlued(text){
+  const t=text.trim();if(!/^\d{6,}$/.test(t))return null;
+  let i=0,o='';
+  while(i<t.length){
+    const two=parseInt(t.substr(i,2),10),three=parseInt(t.substr(i,3),10);
+    if(t.substr(i,3).length===3&&three>=100&&three<=126){o+=String.fromCharCode(three);i+=3}
+    else if(t.substr(i,2).length===2&&two>=32){o+=String.fromCharCode(two);i+=2}
+    else return null;
+  }
+  return o;
+}
+function octBytes(text){
+  const t=text.trim();
+  if(!/^[0-7\s,\\]+$/.test(t))return null;
+  let g=t.split(/[\s,\\]+/).filter(Boolean);
+  if(g.length===1){if(g[0].length<6||g[0].length%3)return null;g=g[0].match(/.{3}/g)}
+  if(g.length<2||g.some(x=>x.length>3||parseInt(x,8)>255))return null;
+  return new Uint8Array(g.map(x=>parseInt(x,8)));
+}
+/* Морзе */
+const M_LAT={'.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J','-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T','..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z',
+ '.----':'1','..---':'2','...--':'3','....-':'4','.....':'5','-....':'6','--...':'7','---..':'8','----.':'9','-----':'0',
+ '.-.-.-':'.','--..--':',','..--..':'?','-.-.--':'!','-....-':'-','-..-.':'/','.--.-.':'@','-.--.':'(','-.--.-':')','---...':':','.----.':"'",'.-..-.':'"','-...-':'='};
+const M_RU=Object.assign({},M_LAT,{'.-':'А','-...':'Б','.--':'В','--.':'Г','-..':'Д','.':'Е','...-':'Ж','--..':'З','..':'И','.---':'Й','-.-':'К','.-..':'Л','--':'М','-.':'Н','---':'О','.--.':'П','.-.':'Р','...':'С','-':'Т','..-':'У','..-.':'Ф','....':'Х','-.-.':'Ц','---.':'Ч','----':'Ш','--.-':'Щ','--.--':'Ъ','-.--':'Ы','-..-':'Ь','..-..':'Э','..--':'Ю','.-.-':'Я','......':'.','.-.-.-':','});
+function morseForms(text){
+  let t=text.trim().replace(/[·•∙*]/g,'.').replace(/[−–—_]/g,'-');
+  if(t.length<1)return [];
+  const sym=new Set(t.replace(/[\s\/|,]/g,''));
+  if(sym.size<1||sym.size>2)return [];
+  const [a,b]=[...sym];
+  const forms=[];
+  const conv=(dot,dash,name)=>{let r='';for(const c of t)r+=c===dot?'.':c===dash?'-':c;forms.push([name,r])};
+  if([...sym].every(c=>c==='.'||c==='-'))forms.push(['',t]);
+  else if(sym.size===2){
+    if(!/\s|\/|\|/.test(t))return [];
+    conv(a,b,` (${a}=точка, ${b}=тире)`);conv(b,a,` (${b}=точка, ${a}=тире)`);
+  }
+  return forms;
+}
+function morseDecode(m,table){
+  const words=m.split(/\s*[\/|\n]\s*|\s{2,}/).filter(Boolean);let bad=0,tot=0;const out=[];
+  for(const w of words){
+    let o='';
+    for(const l of w.split(/[\s,]+/).filter(Boolean)){tot++;const c=table[l];if(c)o+=c;else{o+='?';bad++}}
+    out.push(o);
+  }
+  if(!tot||bad/tot>0.15)return null;
+  return out.join(' ');
+}
+/* T9 */
+const T9_LAT={2:'abc',3:'def',4:'ghi',5:'jkl',6:'mno',7:'pqrs',8:'tuv',9:'wxyz',0:' '};
+const T9_RU={2:'абвг',3:'дежз',4:'ийкл',5:'мноп',6:'рсту',7:'фхцч',8:'шщъы',9:'ьэюя',0:' '};
+function t9(text,map){
+  const t=text.trim();if(!/^[0-9\s,.\-\/|]+$/.test(t)||!/[2-9]/.test(t))return null;
+  if(!/([2-9])\1/.test(t)&&!/\s/.test(t))return null;
+  let o='';const re=/(\d)\1*|([^\d]+)/g;let m;
+  while((m=re.exec(t))){
+    if(m[2]){if(/[\/|\n]|\s{2,}/.test(m[2]))o+=' ';continue}
+    const d=m[1],cnt=m[0].length;
+    if(d==='1')continue;
+    const L=map[d];if(!L)return null;
+    if(d==='0'){o+=' '.repeat(cnt);continue}
+    o+=L[(cnt-1)%L.length];
+  }
+  return o.length>=2?o:null;
+}
+/* раскладка */
+const KB_EN="`qwertyuiop[]asdfghjkl;'zxcvbnm,.~QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>";
+const KB_RU="ёйцукенгшщзхъфывапролджэячсмитьбюЁЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ";
+const EN2RU=new Map(),RU2EN=new Map();
+for(let i=0;i<KB_EN.length;i++){EN2RU.set(KB_EN[i],KB_RU[i]);RU2EN.set(KB_RU[i],KB_EN[i])}
+function layout(text,map){let o='',ch=0;for(const c of text){const r=map.get(c);if(r!==undefined){o+=r;ch++}else o+=c}return ch?o:null}
+/* прочее */
+function rot47(t){let o='',ch=0;for(const c of t){const k=c.charCodeAt(0);if(k>=33&&k<=126){o+=String.fromCharCode(33+((k-33+47)%94));ch++}else o+=c}return ch?o:null}
+function reverse(t){return [...t].reverse().join('')}
+function swapCase(t){let o='';for(const c of t){const l=c.toLowerCase(),u=c.toUpperCase();o+=c===l?u:l}return o}
+function urlDec(t){
+  if(!/%[0-9a-fA-F]{2}/.test(t))return null;
+  const out=[];const s=t.replace(/\+/g,' ');
+  for(let i=0;i<s.length;i++){
+    if(s[i]==='%'&&/^[0-9a-fA-F]{2}$/.test(s.substr(i+1,2))){out.push(parseInt(s.substr(i+1,2),16));i+=2}
+    else for(const x of U8E.encode(s[i]))out.push(x);
+  }
+  return new Uint8Array(out);
+}
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',laquo:'«',raquo:'»',mdash:'—',ndash:'–',hellip:'…',copy:'©',reg:'®',trade:'™',deg:'°',bull:'•'};
+function htmlDec(t){
+  if(!/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(t))return null;
+  const r=t.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi,(m,e)=>{
+    try{
+      if(e[0]==='#')return String.fromCodePoint(e[1].toLowerCase()==='x'?parseInt(e.slice(2),16):parseInt(e.slice(1),10));
+    }catch(_){return m}
+    const v=ENT[e.toLowerCase()];return v===undefined?m:v;
+  });
+  return r===t?null:r;
+}
+function escDec(t){
+  if(!/\\u|\\x|%u|U\+[0-9a-fA-F]{4}/.test(t))return null;
+  let onlyX=!/\\u|%u|U\+/.test(t);
+  let r;
+  try{
+    r=t.replace(/\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|%u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})|U\+([0-9a-fA-F]{4,6})\s?/g,
+      (m,a,b,c,d,e)=>String.fromCodePoint(parseInt(a||b||c||d||e,16)));
+  }catch(_){return null}
+  if(r===t)return null;
+  if(onlyX){let hi=false,ok=true;for(let i=0;i<r.length;i++){const c=r.charCodeAt(i);if(c>255)ok=false;if(c>=128)hi=true}
+    if(hi&&ok){const b=new Uint8Array(r.length);for(let i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return b}}
+  return r;
+}
+function bacon(text,swap,n24){
+  const t=text.replace(/[\s,.\/|\-]/g,'');
+  if(t.length<10||t.length%5)return null;
+  const low=t.toLowerCase();const sym=[...new Set(low)].sort();
+  if(sym.length!==2)return null;
+  const A=n24?'ABCDEFGHIKLMNOPQRSTUWXYZ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let o='';
+  for(let i=0;i<low.length;i+=5){let v=0;for(let k=0;k<5;k++)v=v*2+((low[i+k]===sym[1])!==swap?1:0);if(v>=A.length)return null;o+=A[v]}
+  return o;
+}
+function railDec(s,r){
+  const a=[...s],n=a.length;if(n<r*2)return null;
+  const pat=new Array(n);let row=0,d=1;
+  for(let i=0;i<n;i++){pat[i]=row;if(row===0)d=1;else if(row===r-1)d=-1;row+=d}
+  const res=new Array(n);let k=0;
+  for(let rr=0;rr<r;rr++)for(let i=0;i<n;i++)if(pat[i]===rr)res[i]=a[k++];
+  return res.join('');
+}
+const ZW_RE=/[\u200b\u200c\u200d\u2060\ufeff\u200e\u200f\u180e\u2061-\u2064]/g;
+function zwDecode(text,swap){
+  const z=text.match(ZW_RE);if(!z||z.length<8)return null;
+  const cnt=new Map();for(const c of z)cnt.set(c,(cnt.get(c)||0)+1);
+  const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
+  if(top.length<2)return null;
+  let zero=top[0],one=top[1];
+  if(zero>one){const x=zero;zero=one;one=x}
+  if(swap){const x=zero;zero=one;one=x}
+  let groups=[''];
+  for(const c of z){if(c===zero)groups[groups.length-1]+='0';else if(c===one)groups[groups.length-1]+='1';else groups.push('')}
+  groups=groups.filter(Boolean);
+  if(groups.length===1){const bits=groups[0];const w=bits.length%8===0?8:bits.length%7===0?7:(bits.length%16===0?16:8);
+    groups=bits.match(new RegExp('.{1,'+w+'}','g'))}
+  const codes=groups.map(g=>parseInt(g,2));
+  if(codes.every(v=>v<256))return new Uint8Array(codes);
+  try{return String.fromCodePoint(...codes)}catch(e){return null}
+}
+function xorBytes(b,key){const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b[i]^key[i%key.length];return o}
+
+/* ====================== ОЦЕНКА ЧИТАЕМОСТИ ====================== */
+const WORDS_RU=('и в не на я что он с как а то это по но они к у же вы за бы так от все его её ее мы ты из ещё еще о да нет для вот был была было были будет есть кто там тут здесь где когда почему зачем или если только уже меня мне тебя тебе нас вас их ему ей им себя мой твой наш ваш свой этот эта эти тот тех том чем чего чтобы очень можно надо нужно может могу быть него неё них один два три четыре пять шесть семь восемь девять десять ноль сто раз год день ночь время дело жизнь человек люди друг дом дверь окно город мир слово место вопрос ответ лицо рука глаз глаза голос свет тьма тень смерть страх кровь огонь вода земля небо путь конец начало правда ложь тайна секрет ключ ключи код шифр пароль сайт ссылка канал видео файл номер адрес письмо знак имя игра след загадка ответь найди найти ищи иди смотри слушай слышу вижу знаю знаешь знает помоги помощь беги жди скоро сегодня завтра вчера сейчас потом всегда никогда никто ничего привет пока спасибо пожалуйста хорошо плохо далеко близко назад вперёд вперед вниз вверх внутри снаружи под над перед после между через без при про со во об до ни ли тоже также даже лишь ведь вдруг снова опять новый старый первый последний большой маленький крутой босс штаб крипер доронин ларпер цикада сименс норильск несущая киноцех класс дата число час минута подвал комната этаж улица школа завод цех кино запись сигнал связь радио частота координаты карта север юг запад восток наблюдает следит рядом идёт идет пришёл ушёл жив мёртв мертв она оно твоя моя наше правильно верно ошибка дальше следующий часть глава продолжение меня зовут никому говори молчи открой закрой открыть смотреть слушать ждать идти видел слышал знал был тебе нужен нужна нужны они придут придёт вернись вернусь здесь никого нет кого чей чья сколько много мало ещё раз два это тест проверка сообщение послание текст буква буквы цифра цифры слова').split(/\s+/);
+const WORDS_EN=('the be to of and a in that have i it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is are was were been has had did here where why door key keys code open find found listen hear watch run hide help inside outside behind under above dark light night dead alive death fear blood fire water secret password cipher link site channel video file number address letter sign name game clue riddle answer question truth lie soon today tomorrow never always nobody nothing someone something hello bye thanks please yes left right down next last end begin start lucky luck boss carrier cicada kriper doronin krutoi larper siemens norilsk kinoceh klass class home house room floor street school factory signal radio frequency map north south east west watching follow near alone wake sleep dream eye eyes hand voice shadow ghost message hidden test hello world three four five six seven eight nine ten zero am im dont cant wont youre were thing things man men still more very too them must should every again away through before between world life never tell told said says call called wait waiting coming came went gone').split(/\s+/);
+const DICT=new Set([...WORDS_RU,...WORDS_EN]);
+const MAXW=12;
+const BIG_EN=new Set('th he in er an re on at en nd ti es or te of ed is it al ar st to nt ng se ha as ou io le ve co me de hi ri ro ic ne ea ra ce li ch ll be ma si om ur la ss ck uc ky wh ho'.split(' '));
+const BIG_RU=new Set('ст но то на ен ов ни ра во ко ал ро ер по пр ре ли ес та не ка ва ор от ть ан ос го ол ел ом ет ит ла де ог ри ск ны ем те ак ив ам ри ри он ев да ик им ло ат ки сл ть шт кт ив ет'.split(' '));
+const COM_EN='etaoinshrd',RARE_EN='qxzj',COM_RU='оеаинтсрвл',RARE_RU='фщъэцю';
+function dpCover(tok){
+  const n=tok.length;const best=new Float32Array(n+1);
+  for(let i=n-1;i>=0;i--){
+    let b=best[i+1];const m=Math.min(MAXW,n-i);
+    for(let l=1;l<=m;l++){
+      if(DICT.has(tok.substr(i,l))){const w=(l>=3?l:l===2?0.8:0)+best[i+l];if(w>b)b=w}
+    }
+    best[i]=b;
+  }
+  return best[0];
+}
+function segment(tok){
+  const n=tok.length;const best=new Float32Array(n+1);const step=new Int16Array(n+1);
+  for(let i=n-1;i>=0;i--){
+    let b=best[i+1],s=-1;const m=Math.min(MAXW,n-i);
+    for(let l=1;l<=m;l++){
+      if(DICT.has(tok.substr(i,l))){const w=(l>=3?l:l===2?0.8:0.01)+best[i+l];if(w>b){b=w;s=l}}
+    }
+    best[i]=b;step[i]=s;
+  }
+  if(best[0]/n<0.7)return null;
+  const parts=[];let i=0,junk='';
+  while(i<n){if(step[i]>0){if(junk){parts.push(junk);junk=''}parts.push(tok.substr(i,step[i]));i+=step[i]}else{junk+=tok[i];i++}}
+  if(junk)parts.push(junk);
+  return parts.join(' ');
+}
+function segText(text){
+  if(text.length>300)return null;
+  const low=text.toLowerCase();let changed=false;
+  const r=low.replace(/[a-zа-яё]+/g,t=>{
+    if(t.length<7||DICT.has(t))return t;
+    const s=segment(t);if(s&&s!==t){changed=true;return s}return t;
+  });
+  return changed?r:null;
+}
+function analyze(text){
+  const t=text.length>400?text.slice(0,400):text;
+  const n=t.length;if(!n)return {score:0,P:0,L:0};
+  let pr=0,lat=0,ru=0,sp=0,chaos=0,prev=0,pun=0;
+  for(let i=0;i<n;i++){
+    const c=t.charCodeAt(i);if(isPrint(c))pr++;
+    let ty=0;
+    if(c>=97&&c<=122){lat++;ty=1}else if(c>=65&&c<=90){lat++;ty=2}
+    else if((c>=0x430&&c<=0x44f)||c===0x451){ru++;ty=3}else if((c>=0x410&&c<=0x42f)||c===0x401){ru++;ty=4}
+    else if(c>=48&&c<=57){ty=5}
+    else if(c===32||c===10||c===13){sp++}
+    else if(c===46||c===44||c===33||c===63||c===45||c===58||c===0x2014||c===34||c===39)pun++;
+    if(prev&&ty){
+      const pl=prev<=2?1:prev<=4?2:3,cl=ty<=2?1:ty<=4?2:3;
+      if(pl!==cl)chaos++;
+      else if((prev===1&&ty===2)||(prev===3&&ty===4))chaos++;
+    }
+    prev=ty;
+  }
+  const P=pr/n,L=lat+ru;
+  if(L===0)return {score:Math.round(P*6),P,L:0};
+  const low=t.toLowerCase();
+  const toks=low.match(/[a-zа-яё]+/g)||[];
+  let w=0,pairs=0,bh=0,cEn=0,rEn=0,cRu=0,rRu=0;
+  const spaced=toks.length>1&&L/toks.length<12;
+  for(const tok of toks){
+    const tl=tok.length;
+    w+=DICT.has(tok)?(tl===1?0.5:tl===2?1.5:tl):dpCover(tok)*(spaced?0.5:1);
+    const isRu=tok.charCodeAt(0)>127;
+    for(let i=0;i<tok.length;i++){
+      const ch=tok[i];
+      if(ch<'{'){if(COM_EN.indexOf(ch)>=0)cEn++;else if(RARE_EN.indexOf(ch)>=0)rEn++}
+      else{if(COM_RU.indexOf(ch)>=0)cRu++;else if(RARE_RU.indexOf(ch)>=0)rRu++}
+      if(i+1<tok.length){pairs++;if((isRu?BIG_RU:BIG_EN).has(ch+tok[i+1]))bh++}
+    }
+  }
+  const cov=Math.min(1,w/L);
+  const cl=(x)=>x<0?0:x>1?1:x;
+  const fEn=lat?0.6*cl((cEn/lat-0.38)/0.3)+0.4*(1-cl((rEn/lat)/0.15)):0;
+  const fRu=ru?0.6*cl((cRu/ru-0.30)/0.28)+0.4*(1-cl((rRu/ru)/0.18)):0;
+  const fr=ru/L;const F=fr*fRu+(1-fr)*fEn;
+  const B=pairs?cl((bh/pairs-0.05)/0.27):0;
+  const q=(0.15*F+0.2*B)/0.35;
+  let s=100*(0.1*P+0.3*q*(0.4+0.6*cov)+0.6*cov);
+  if(toks.length>=4&&L/toks.length<2.2)s*=0.6;
+  const lr=cl((L+sp+pun)/n);
+  s*=0.3+0.7*lr;
+  const ch2=Math.max(0,chaos-n/12);
+  s*=Math.max(0.35,1-2*ch2/n);
+  if(L<4)s*=0.6;
+  if(P<1)s*=Math.pow(P,6);
+  return {score:Math.max(0,Math.min(100,Math.round(s))),P,L,cov,lr};
+}
+
+/* ====================== ПОДСКАЗКИ ====================== */
+function looksEncoded(text){
+  const T=text.trim(),s=T.replace(/\s+/g,'');
+  if(s.length<4)return false;
+  if(/^[01]+$/.test(s)&&s.length>=7)return true;
+  if(/^[\d\s,;.\/|:_\-]+$/.test(T)&&/\d/.test(T))return true;
+  if(/^[.\-·−–—_\s\/|]+$/.test(T)&&/[.\-]/.test(T))return true;
+  if(hexBytes(T)&&s.length>=8)return true;
+  if(s.length>=8&&/^[A-Za-z0-9+/_\-]+={0,2}$/.test(s)&&(/=$/.test(s)||(/[0-9]/.test(s)&&/[a-z]/.test(s)&&/[A-Z]/.test(s))||(s.length%4===0&&/[a-z]/.test(s)&&/[A-Z]/.test(s)&&!/\s/.test(T)&&s.length>=12)))return true;
+  if(/^[A-Z2-7]+=*$/.test(s)&&s.length%8===0&&/[2-7]/.test(s))return true;
+  if(/%[0-9a-fA-F]{2}/.test(T)||/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(T)||/\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}/.test(T))return true;
+  if(ZW_RE.test(T)){ZW_RE.lastIndex=0;return true}
+  return false;
+}
+function detectHints(text){
+  const H=[];const T=text.trim(),s=T.replace(/\s+/g,'');
+  const zw=text.match(ZW_RE);
+  if(zw)H.push(`невидимые символы нулевой ширины: ${zw.length} шт. — возможно стеганография`);
+  if(/-----BEGIN [A-Z ]+-----/.test(T))H.push('PEM-блок (ключ или сертификат в base64)');
+  if(/^[01\s,]+$/.test(T)&&s.length>=7){
+    const n=s.replace(/,/g,'').length;
+    H.push(`двоичный код: ${n} бит`+(n%8===0?' (кратно 8)':n%7===0?' (кратно 7 — 7-битный ASCII?)':' (не кратно 8)'));
+    if(n%5===0)H.push('два символа, длина кратна 5 — возможно шифр Бэкона');
+    if(/\s/.test(T)&&T.split(/\s+/).some(g=>g.length<7))H.push('короткие группы из 0 и 1 — возможно Морзе нулями и единицами');
+  }else if(/^\d+$/.test(s)&&/^[\d\s]+$/.test(T)&&!/\s/.test(T)){
+    H.push(`только цифры: ${s.length} шт.`+(s.length%2===0?' — чётная длина, пары 01–33 → номера букв':''));
+    if(/^[2-9]+$/.test(s)&&/([2-9])\1/.test(s))H.push('цифры 2–9 с повторами — возможно T9 (кнопочный телефон)');
+    if(/^[0-7]+$/.test(s)&&s.length%3===0)H.push('только 0–7 — возможно восьмеричные коды');
+  }else if(/^[\d\s,;.\/|:_\-]+$/.test(T)&&/\d/.test(T)){
+    const nums=(T.match(/\d+/g)||[]).map(Number);const mx=Math.max(...nums);
+    H.push(`список чисел: ${nums.length} шт., максимум ${mx}`+(mx<=33?' — номера букв (A1Z26 / 1–33)':mx<=255?' — ASCII/байты':' — коды Unicode?'));
+    if(nums.every(v=>/^([2-9])\1*$/.test(String(v))||v===0))H.push('повторы одной цифры — похоже на T9');
+  }
+  if(/^[.\-·•−–—_\s\/|]+$/.test(T)&&/[.\-·−–—_]/.test(T)&&s.length>=2)H.push('точки и тире — азбука Морзе');
+  const hb=hexBytes(T);
+  if(hb&&!/^[01]+$/.test(s)&&(/[a-fA-F]/.test(s)||/0x|\\x/i.test(T)||/^([0-9a-fA-F]{2}[\s:,])+[0-9a-fA-F]{2}$/.test(T))){
+    H.push(`hex: ${hb.length} байт`);const m=magic(hb);if(m)H.push('после hex: '+m);
+  }
+  if(s.length>=8&&!hb&&!/^\d+$/.test(s)&&/^[A-Za-z0-9+/_\-]+={0,2}$/.test(s)&&s.replace(/=+$/,'').length%4!==1){
+    const strong=/=$/.test(s)||(/[0-9+/]/.test(s)&&/[a-z]/.test(s)&&/[A-Z]/.test(s));
+    if(strong||(s.length%4===0&&/[a-z]/.test(s)&&/[A-Z]/.test(s)&&!/\s/.test(T))){
+      H.push('похоже на base64'+(/[-_]/.test(s)?' (URL-алфавит)':''));
+      const b=b64(T,false)||b64(T,true);const m=b&&magic(b);if(m)H.push('после base64: '+m);
+      if(/^MI[IG]/.test(s))H.push('начинается с «MII» — так выглядит DER-ключ/сертификат в base64');
+    }
+  }
+  if(/^[A-Z2-7]+=*$/.test(s)&&s.length>=8&&s.length%8===0&&/[2-7]/.test(s))H.push('похоже на base32');
+  if(/%[0-9a-fA-F]{2}/.test(T))H.push('URL-кодирование (%XX)');
+  if(/&(#\d+|#x[0-9a-f]+|[a-z]+);/i.test(T))H.push('HTML-сущности (&#…;)');
+  if(/\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}|U\+[0-9a-fA-F]{4}/.test(T))H.push('escape-последовательности (\\u / \\x)');
+  if((T.match(/[РС][\u0400-\u045f\u2018-\u203a\u00a0-\u00bf]/g)||[]).length>=3&&/[Ѓѓ‚„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—™љ›њќћџЎўЈ¤Ґ¦§Ё©Є«¬®Ї°±Ііґµ¶·ё№є»јЅѕї]/.test(T))H.push('кракозябры: UTF-8, прочитанный как cp1251');
+  else if((T.match(/[ÃÐÑ][\u0080-\u00ff\u2018-\u203a]/g)||[]).length>=2)H.push('кракозябры: UTF-8, прочитанный как latin1');
+  else if(/[àáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]{3,}/.test(T))H.push('кракозябры: cp1251, прочитанный как latin1');
+  const sy=new Set(s.toLowerCase());
+  if(sy.size===2&&s.length>=10&&s.length%5===0&&!/^[01]+$/.test(s)&&!/^[.\-]+$/.test(s))H.push('всего два символа, длина кратна 5 — шифр Бэкона?');
+  if(!H.length||(H.length===1&&zw)){
+    const hasLat=/[a-z]/i.test(T),hasRu=/[а-яё]/i.test(T);
+    const a=analyze(T);
+    if(a.score>=55)H.push('уже похоже на обычный текст (читаемость '+a.score+')');
+    else if(hasRu&&!hasLat)H.push('кириллица без смысла — шифр замены? (Цезарь / Виженер / Атбаш / раскладка)');
+    else if(hasLat&&!hasRu)H.push('латиница без смысла — шифр замены? (Цезарь / Виженер / Атбаш / раскладка)');
+    else if(hasLat&&hasRu)H.push('смесь латиницы и кириллицы');
+    else H.push('формат не опознан — пробую всё подряд');
+  }
+  return H;
+}
+
+/* ====================== КЛЮЧИ ====================== */
+function translit(k){
+  const M={a:'а',b:'б',c:'к',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'й',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'кс',y:'ы',z:'з'};
+  let o='';const s=k.toLowerCase();
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(c==='c'&&'eiy'.includes(s[i+1]||'')){o+='ц';continue}
+    if(c==='s'&&s[i+1]==='h'){o+='ш';i++;continue}
+    if(c==='c'&&s[i+1]==='h'){o+='ч';i++;continue}
+    o+=M[c]!==undefined?M[c]:c}
+  return o;
+}
+function parseKeys(str){
+  const seen=new Set(),out=[];
+  for(let k of str.split(/[,\n;]+/)){k=k.trim();if(!k||seen.has(k.toLowerCase()))continue;seen.add(k.toLowerCase());out.push(k);if(out.length>=40)break}
+  return out;
+}
+function keyShifts(key,al){
+  if(/^\d+$/.test(key)){const d=[...key].map(Number);return d.some(x=>x)?d:null}
+  const sh=[];for(const c of key.toLowerCase()){const i=al.m.get(c);if(i!==undefined)sh.push(i)}
+  return sh.length>=2?sh:null;
+}
+function xorKey(key){
+  if(/^0x([0-9a-f]{2})+$/i.test(key)){
+    const h=key.slice(2);const b=new Uint8Array(h.length/2);
+    for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);
+    return b.some(x=>x)?b:null;
+  }
+  return U8E.encode(key);
+}
+
+/* ====================== СПИСОК ПОПЫТОК ====================== */
+function buildAttempts(text,o,layer){
+  const A=[];const add=(label,cat,run,raw)=>A.push({label,cat,run,raw:!!raw});
+  const T=text.trim();
+  const hasLat=/[a-z]/i.test(text),hasRu=/[а-яё]/i.test(text);
+  const digitsOnly=/^[\d\s,;.\/|:_\-]+$/.test(T);
+  // --- кодировки
+  add('base64','decode',()=>b64(T,false));
+  add('base64 (URL-алфавит)','decode',()=>b64(T,true));
+  add('base32','decode',()=>b32(T));
+  add('base58','decode',()=>b58(T));
+  add('base85 / ascii85','decode',()=>a85(T));
+  add('base85 / Z85','decode',()=>z85(T));
+  add('hex','decode',()=>hexBytes(T));
+  add('двоичный код, 8 бит','decode',()=>{const b=binBits(T);return b&&bitsToBytes(b,8)});
+  add('двоичный код, 7 бит','decode',()=>{const b=binBits(T);return b&&bitsToBytes(b,7)});
+  add('двоичный код, 8 бит, инверсия','decode',()=>{const b=binBits(T);return b&&bitsToBytes(b,8,true)});
+  add('двоичный код, группы через пробел','decode',()=>binGroups(T));
+  add('десятичные байты','decode',()=>decBytes(T));
+  add('десятичные коды Unicode','decode',()=>decCodepoints(T));
+  add('десятичные ASCII-коды слитно','decode',()=>decGlued(T));
+  add('восьмеричные коды','decode',()=>octBytes(T));
+  add('URL-декодирование','decode',()=>urlDec(T));
+  add('HTML-сущности','decode',()=>htmlDec(T));
+  add('escape \\u / \\x','decode',()=>escDec(T));
+  // --- Морзе
+  add('Морзе (латиница)','decode',()=>o.en?morseForms(T).map(([n,m])=>[n,morseDecode(m,M_LAT)]):null);
+  add('Морзе (русская)','decode',()=>o.ru?morseForms(T).map(([n,m])=>[n,morseDecode(m,M_RU)]):null);
+  // --- числа в буквы
+  if(o.en){
+    add('A1Z26 (лат, 1–26)','decode',()=>numsToLetters(numsPlain(T),LAT));
+    add('пары цифр → буквы (лат, 01–26)','decode',()=>numsToLetters(numsPairs(T),LAT));
+    add('T9 / кнопочный телефон (лат)','decode',()=>t9(T,T9_LAT));
+  }
+  if(o.ru){
+    add('номера букв (рус с ё, 1–33)','decode',()=>numsToLetters(numsPlain(T),RU33));
+    add('номера букв (рус без ё, 1–32)','decode',()=>numsToLetters(numsPlain(T),RU32));
+    add('пары цифр → буквы (рус с ё, 01–33)','decode',()=>numsToLetters(numsPairs(T),RU33));
+    add('пары цифр → буквы (рус без ё, 01–32)','decode',()=>numsToLetters(numsPairs(T),RU32));
+    add('T9 / кнопочный телефон (рус)','decode',()=>t9(T,T9_RU));
+  }
+  // --- Бэкон
+  add('шифр Бэкона (26 букв)','decode',()=>[['',bacon(T,false,false)],[' (наоборот)',bacon(T,true,false)]]);
+  add('шифр Бэкона (24 буквы)','decode',()=>[['',bacon(T,false,true)],[' (наоборот)',bacon(T,true,true)]]);
+  // --- невидимые символы
+  add('невидимые символы (zero-width)','decode',()=>[['',zwDecode(text,false)],[' (биты наоборот)',zwDecode(text,true)]]);
+  // --- кракозябры
+  if(/[^\x00-\x7f]/.test(text)){
+    const MJ=[['windows-1251','utf-8','UTF-8, прочитанный как cp1251'],['windows-1252','utf-8','UTF-8, прочитанный как latin1'],
+      ['windows-1252','windows-1251','cp1251, прочитанный как latin1'],['koi8-r','windows-1251','cp1251, прочитанный как KOI8-R'],
+      ['windows-1251','koi8-r','KOI8-R, прочитанный как cp1251'],['ibm866','windows-1251','cp1251, прочитанный как cp866'],
+      ['windows-1251','ibm866','cp866, прочитанный как cp1251'],['windows-1252','koi8-r','KOI8-R, прочитанный как latin1']];
+    for(const [from,to,name] of MJ)add('кракозябры: '+name,'decode',()=>{
+      const clean=text.replace(ZW_RE,'');const b=encodeSB(clean,from);if(!b)return null;
+      return decode(to,b,to==='utf-8');
+    });
+  }
+  // --- простые перестановки
+  add('текст задом наперёд','simple',()=>reverse(text));
+  add('каждое слово задом наперёд','simple',()=>/\s/.test(T)?text.split(/(\s+)/).map(w=>/\s/.test(w)?w:reverse(w)).join(''):null);
+  if(layer===1)add('смена регистра','simple',()=>(hasLat||hasRu)?swapCase(text):null);
+  if(digitsOnly){add('буквенные методы: в тексте нет букв — пропускаю Цезаря, Виженера, Атбаш','skip',()=>null)}
+  else{
+    add('раскладка QWERTY → ЙЦУКЕН','simple',()=>hasLat&&o.ru?layout(text,EN2RU):null);
+    add('раскладка ЙЦУКЕН → QWERTY','simple',()=>hasRu&&o.en?layout(text,RU2EN):null);
+    add('ROT47','simple',()=>rot47(text));
+    for(let r=2;r<=6;r++)add(`«изгородь» (rail fence), ${r} рельс`,'sub',()=>railDec(T,r));
+    // --- латиница
+    if(hasLat&&o.en){
+      add('Атбаш (лат)','simple',()=>subst(text,ALPH.lat,i=>25-i));
+      for(let k=1;k<26;k++)add(k===13?'ROT13 (Цезарь −13, лат)':`Цезарь −${k} (лат)`,k===13?'simple':'sub',()=>subst(text,ALPH.lat,i=>i-k));
+    }else if(o.en)add('латинских букв нет — пропускаю Цезаря/Виженера (лат)','skip',()=>null);
+    // --- кириллица
+    if(hasRu&&o.ru){
+      add('Атбаш (рус с ё)','simple',()=>subst(text,ALPH.ru33,i=>32-i));
+      add('Атбаш (рус без ё)','simple',()=>subst(text,ALPH.ru32,i=>31-i));
+      for(let k=1;k<33;k++)add(`Цезарь −${k} (рус с ё)`,'sub',()=>subst(text,ALPH.ru33,i=>i-k));
+      for(let k=1;k<32;k++)add(`Цезарь −${k} (рус без ё)`,'sub',()=>subst(text,ALPH.ru32,i=>i-k));
+    }else if(o.ru)add('русских букв нет — пропускаю Цезаря/Виженера (рус)','skip',()=>null);
+    // --- ключи
+    const fam=[];
+    if(hasLat&&o.en)fam.push(['lat',k=>/[а-яё]/i.test(k)?null:k]);
+    if(hasRu&&o.ru){fam.push(['ru33',k=>/[a-z]/i.test(k)&&!/^\d+$/.test(k)?translit(k):k]);fam.push(['ru32',k=>/[a-z]/i.test(k)&&!/^\d+$/.test(k)?translit(k):k])}
+    for(const [an,conv] of fam){
+      const al=ALPH[an];const seen=new Set();
+      for(const k0 of o.keys){
+        if(/^0x/i.test(k0))continue;const k=conv(k0);if(!k)continue;const sh=keyShifts(k,al);if(!sh)continue;
+        const sig=sh.join(',');if(seen.has(sig))continue;seen.add(sig);
+        const num=/^\d+$/.test(k);const kn=num?k:k.replace(/[^a-zа-яё]/gi,'').toLowerCase();
+        const L=sh.length;
+        add(`${num?'Гронсфельд':'Виженер'} «${kn}» (${al.n})`,'sub',()=>subst(text,al,(i,p)=>i-sh[p%L]));
+        add(`${num?'Гронсфельд':'Виженер'} «${kn}», обратный (${al.n})`,'sub',()=>subst(text,al,(i,p)=>i+sh[p%L]));
+        if(!num)add(`Бофор «${kn}» (${al.n})`,'sub',()=>subst(text,al,(i,p)=>sh[p%L]-i));
+      }
+    }
+  }
+  // --- XOR
+  const src=[];
+  const hb=hexBytes(T);
+  if(hb&&hb.length>=3&&(/[a-fA-F]/.test(T)||!/[\s,;.\/|:_\-]/.test(T)))src.push(['hex',hb]);
+  else{const bb=T.replace(/\s/g,'').length>=8?(b64(T,false)||b64(T,true)):null;if(bb&&bb.length>=3)src.push(['base64',bb])}
+  if(layer===1&&T.length<=3000&&!digitsOnly&&T.length>=3)src.push(['текст',U8E.encode(T)]);
+  else if(layer===1&&digitsOnly&&!src.length)add('XOR: для голых цифр без hex/base64 не применяю','skip',()=>null);
+  for(const [sn,bytes] of src){
+    for(const k0 of o.keys){
+      const kb=xorKey(k0);if(!kb||!kb.length)continue;
+      add(`${sn} → XOR ключом «${k0}»`,'xor',()=>xorBytes(bytes,kb),sn==='текст');
+    }
+    const one=new Uint8Array(1);
+    for(let k=1;k<256;k++)add(`${sn} → XOR 0x${(k<16?'0':'')+k.toString(16).toUpperCase()}`,'xor',()=>{one[0]=k;return xorBytes(bytes,one)},sn==='текст');
+  }
+  return A;
+}
+
+/* ====================== ДВИЖОК ====================== */
+const HIT=40;
+function newRun(input,opts){
+  return {input,opts,results:new Map(),hits:0,tried:0,stop:false,dirty:false,seq:0};
+}
+function addResult(R,rec){
+  const key=rec.kind==='bin'?'bin:'+hexOf(rec.bytes,48):rec.text;
+  const old=R.results.get(key);
+  if(old&&old.score>=rec.score)return false;
+  rec.id=old?old.id:++R.seq;rec.fresh=!old;
+  R.results.set(key,rec);R.dirty=true;return true;
+}
+/* выполняет одну попытку; возвращает {best, preview, kind} для журнала */
+function processOne(R,it,layer,srcText,chainPrefix){
+  R.tried++;
+  let r=null;
+  try{r=it.run()}catch(e){r=null}
+  if(r===null||r===undefined||r===false)return null;
+  let outs;
+  if(typeof r==='string'||r instanceof Uint8Array)outs=[['',r]];else outs=r;
+  let best=null;
+  for(const [suf,v] of outs){
+    if(v===null||v===undefined)continue;
+    const label=(chainPrefix?chainPrefix+' → ':'')+it.label+suf;
+    let texts;
+    if(v instanceof Uint8Array){
+      if(!v.length)continue;
+      texts=bytesToTexts(v);
+      if(!texts.length){
+        if(it.cat==='decode'){
+          const mg=magic(v);
+          const rec={kind:'bin',bytes:v,chain:label,score:mg?62:9,layer,note:mg,cat:it.cat,text:''};
+          addResult(R,rec);
+          if(!best||rec.score>best.score)best=rec;
+        }
+        continue;
+      }
+    }else texts=[{enc:'',text:v,strict:true}];
+    for(const tx of texts){
+      const text=tx.text;
+      if(!text||!text.trim()||text===srcText||text===R.input||text.trim()===R.input.trim())continue;
+      const a=analyze(text);
+      let sc=a.score;
+      if(it.cat==='xor'&&!tx.strict){if(it.raw)continue;sc*=0.75}
+      if(text.toLowerCase()===R.input.toLowerCase())sc*=0.5;
+      if(it.cat==='decode'&&tx.strict&&a.P===1&&a.L>=3&&text.length>=3)sc+=12;
+      if(layer>1)sc-=3;
+      sc=Math.round(Math.max(0,Math.min(100,sc)));
+      const rec={kind:'text',text,chain:label+(tx.enc?' → '+tx.enc:''),score:sc,layer,cat:it.cat,P:a.P,lr:a.lr||0};
+      if(v instanceof Uint8Array){const mg=magic(v);if(mg)rec.note=mg}
+      addResult(R,rec);
+      if(!best||rec.score>best.score)best=rec;
+    }
+  }
+  return best;
+}
+function pickLayer2(R){
+  const c=[];
+  for(const r of R.results.values()){
+    if(r.layer!==1||r.kind!=='text')continue;
+    const t=r.text;if(t.length<4||t.length>4000||r.P<0.97)continue;
+    const enc=looksEncoded(t);let pr=0;
+    if(r.cat==='decode')pr=enc?5:(r.lr>=0.6?3:0);
+    else if(r.cat==='simple')pr=enc?4:2;
+    else if(r.score>=45)pr=1;
+    if(!pr)continue;
+    c.push({r,pr});
+  }
+  c.sort((a,b)=>b.pr-a.pr||b.r.score-a.r.score);
+  return c.slice(0,R.input.length>1500?8:24).map(x=>x.r);
+}
+function topList(R,n){
+  const all=[...R.results.values()].sort((a,b)=>b.score-a.score||a.layer-b.layer||a.chain.length-b.chain.length);
+  const out=[];const seenNorm=new Set();
+  for(const r of all){
+    const norm=r.kind==='bin'?'b'+hexOf(r.bytes,24):r.text.toLowerCase().replace(/\s+/g,' ').trim();
+    if(seenNorm.has(norm))continue;seenNorm.add(norm);
+    out.push(r);if(out.length>=n)break;
+  }
+  return out;
+}
+/* синхронный прогон — для проверки и режима без интерфейса */
+function runSync(input,opts){
+  const R=newRun(input,opts);
+  for(const it of buildAttempts(input,opts,1))processOne(R,it,1,input,'');
+  if(opts.depth>=2)for(const c of pickLayer2(R))for(const it of buildAttempts(c.text,opts,2))processOne(R,it,2,c.text,c.chain);
+  return R;
+}
+
+/* ====================== ПРИМЕРЫ ====================== */
+function utf8hex(s){return [...U8E.encode(s)].map(b=>(b<16?'0':'')+b.toString(16)).join('')}
+function b64enc(s){let bin='';for(const b of U8E.encode(s))bin+=String.fromCharCode(b);return btoa(bin)}
+function zwEncode(cover,secret){let z='';for(const b of U8E.encode(secret))z+=b.toString(2).padStart(8,'0').replace(/0/g,'\u200b').replace(/1/g,'\u200c');return cover.slice(0,3)+z+cover.slice(3)}
+function buildExamples(){
+  const caesar=subst('привет штаб',ALPH.ru33,i=>i+3);
+  const kd=keyShifts('doronin',ALPH.lat);
+  const vig=subst('cicada',ALPH.lat,(i,p)=>i+kd[p%kd.length]);
+  let moji='';try{moji=new TextDecoder('windows-1251').decode(U8E.encode('привет штаб'))}catch(e){}
+  const ex=[
+    ['Номера букв парами (ТАМ КТО-ТО ЕСТЬ)','200114122016201606192030',1],
+    ['base64: THVja3kgbHVja3kg4ocuIHdobz8=','THVja3kgbHVja3kg4ocuIHdobz8=',1],
+    ['base64: S2xhc3Mh','S2xhc3Mh',1],
+    ['Цезарь +3, русский с ё: '+caesar,caesar,1],
+    ['Виженер, ключ doronin: '+vig,vig,1],
+    ['hex: kriper2004 штаб',utf8hex('kriper2004 штаб'),1],
+    ['Морзе (русская): ТАМ КТО ЕСТЬ','- .- -- / -.- - --- / . ... - -..-',1],
+    ['Морзе нулями и единицами: KRIPER','101 010 00 0110 0 010',1],
+    ['2 слоя: base64 → Цезарь +3',b64enc(caesar),2],
+    ['2 слоя: задом наперёд → hex',reverse(utf8hex('who is here')),2],
+    ['Невидимые символы в тексте',zwEncode('обычный текст','ключ'),1],
+    ['T9: 44 33 555 555 666','44 33 555 555 666',1]
+  ];
+  if(moji)ex.push(['Кракозябры: '+moji,moji,1]);
+  return ex;
+}
+
+/* ====================== ИНТЕРФЕЙС ====================== */
+if(typeof document!=='undefined'){(function(){
+  const $=id=>document.getElementById(id);
+  const inp=$('inp'),term=$('term'),topEl=$('top'),bar=$('bar'),cdone=$('cdone'),ctotal=$('ctotal'),chits=$('chits'),
+        phase=$('phase'),led=$('led'),goB=$('go'),stopB=$('stop'),hintsEl=$('hints'),exSel=$('ex');
+  let RUN=null,busy=false,shownIds=new Set();
+  const EX=buildExamples();
+  EX.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[0];exSel.appendChild(o)});
+  exSel.addEventListener('change',()=>{
+    const e=EX[+exSel.value];if(exSel.value===''||!e)return;
+    inp.value=e[1];document.querySelector(`input[name=depth][value="${e[2]}"]`).checked=true;
+    updLen();showHints();
+  });
+  function updLen(){$('inlen').textContent=[...inp.value].length+' симв.'}
+  function showHints(){
+    hintsEl.textContent='';
+    const v=inp.value;
+    const list=v.trim()||ZW_RE.test(v)?detectHints(v):[];ZW_RE.lastIndex=0;
+    if(!list.length){const s=document.createElement('span');s.className='hint none';s.textContent='жду улику…';hintsEl.appendChild(s);return list}
+    for(const h of list){const s=document.createElement('span');s.className='hint';s.textContent=h;hintsEl.appendChild(s)}
+    return list;
+  }
+  let hintTimer=0;
+  inp.addEventListener('input',()=>{updLen();clearTimeout(hintTimer);hintTimer=setTimeout(showHints,200)});
+  function log(msg,cls){
+    const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;term.appendChild(d);
+    while(term.childElementCount>320)term.removeChild(term.firstChild);
+    term.scrollTop=term.scrollHeight;
+  }
+  function prev(s,n){s=s.replace(/\s+/g,' ');return s.length>n?s.slice(0,n)+'…':s}
+  function pad(n){return String(n).padStart(4,'0')}
+  function logAttempt(i,it,best){
+    if(it.cat==='skip'){log(`[${pad(i)}] ${it.label}`,'warm');return}
+    if(!best){log(`[${pad(i)}] пробую: ${it.label} … —`);return}
+    if(best.kind==='bin'){log(`[${pad(i)}] ${it.label} → двоичные данные: ${hexOf(best.bytes,12)}${best.note?'  ['+best.note+']':''}`,'bin');return}
+    if(best.score>=HIT)log(`[${pad(i)}] ✔ ${it.label} → ${best.score} │ ${prev(best.text,70)}`,'hit');
+    else log(`[${pad(i)}] пробую: ${it.label} … ${best.score} │ ${prev(best.text,40)}`,best.score>=25?'warm':'');
+  }
+  function copyText(t,btn){
+    const done=()=>{const o=btn.textContent;btn.textContent='скопировано';setTimeout(()=>btn.textContent=o,1100)};
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(ta)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  }
+  function renderTop(final){
+    if(!RUN)return;RUN.dirty=false;
+    let list=topList(RUN,15);
+    const good=list.filter(r=>r.score>=20);
+    topEl.textContent='';
+    if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent=final?'Ни один метод ничего не дал. Попробуй «2 слоя» или добавь ключи.':'пока пусто…';topEl.appendChild(e);return}
+    if(!good.length){const e=document.createElement('div');e.className='empty';e.textContent=final?'Читаемого текста не нашлось. Ниже — самое близкое, но это скорее мусор.':'читаемого пока нет…';topEl.appendChild(e);list=list.slice(0,3)}
+    else list=good;
+    $('topinfo').textContent='показано '+list.length+' из '+RUN.results.size;
+    list.forEach((r,i)=>{
+      const c=document.createElement('div');
+      c.className='card '+(r.score>=60?'s3':r.score>=HIT?'s2':'s1')+(shownIds.has(r.id)?'':' new');
+      shownIds.add(r.id);
+      const h=document.createElement('div');h.className='ch';
+      const rk=document.createElement('span');rk.className='rank';rk.textContent='#'+(i+1);
+      const sc=document.createElement('span');sc.className='score';sc.textContent=r.score;sc.title='оценка читаемости 0–100';
+      const chn=document.createElement('span');chn.className='chain';chn.textContent=r.chain;
+      const bt=document.createElement('button');bt.type='button';bt.textContent='копировать';
+      const body=r.kind==='bin'?hexOf(r.bytes):r.text;
+      bt.addEventListener('click',()=>copyText(body,bt));
+      h.append(rk,sc,chn,bt);c.appendChild(h);
+      const out=document.createElement('pre');out.className='out';
+      out.textContent=r.kind==='bin'?`[не текст, ${r.bytes.length} байт] ${hexOf(r.bytes,48)}`:r.text;
+      c.appendChild(out);
+      if(r.kind==='text'){const sg=segText(r.text);if(sg){const s=document.createElement('div');s.className='seg';s.textContent='по словам: '+sg;c.appendChild(s)}}
+      if(r.note){const nt=document.createElement('div');nt.className='note';nt.textContent='⚑ '+r.note;c.appendChild(nt)}
+      topEl.appendChild(c);
+    });
+  }
+  const nextFrame=()=>new Promise(res=>{let d=false;const f=()=>{if(!d){d=true;res()}};requestAnimationFrame(f);setTimeout(f,60)});
+  const mc=new MessageChannel();let mcRes=null;mc.port1.onmessage=()=>{const r=mcRes;mcRes=null;if(r)r()};
+  const yieldNow=()=>new Promise(res=>{mcRes=res;mc.port2.postMessage(0)});
+  function setProg(i,total){
+    bar.style.width=(total?100*i/total:0).toFixed(1)+'%';
+    cdone.textContent=i;ctotal.textContent=total;chits.textContent=RUN.hits;
+  }
+  async function exec(items,layer,dur){
+    const R=RUN,total=items.length,fast=R.opts.fast;
+    let i=0,lastRender=0;const t0=performance.now();
+    while(i<total&&!R.stop){
+      const now=performance.now();
+      const target=fast?total:Math.min(total,Math.max(i+1,Math.ceil(total*(now-t0)/dur)));
+      let sampled=0;const stepLog=Math.max(1,Math.ceil((target-i)/3));
+      const tb=performance.now();
+      while(i<target){
+        const x=items[i++];
+        const best=processOne(R,x.it,layer,x.src,x.prefix);
+        const isHit=best&&best.kind==='text'&&best.score>=HIT;
+        if(isHit)R.hits++;
+        if(isHit||(best&&best.kind==='bin'&&best.note)||x.it.cat==='skip')logAttempt(i,x.it,best);
+        else if(!fast&&((i%stepLog)===0||i===target)&&sampled<3){sampled++;logAttempt(i,x.it,best)}
+        if(fast&&performance.now()-tb>16)break;
+      }
+      setProg(i,total);
+      const n2=performance.now();
+      if(R.dirty&&n2-lastRender>220){renderTop(false);lastRender=n2}
+      await (fast?yieldNow():nextFrame());
+    }
+  }
+  function readOpts(){
+    return {depth:+document.querySelector('input[name=depth]:checked').value,ru:$('oru').checked,en:$('oen').checked,
+            fast:$('ofast').checked,keys:parseKeys($('keys').value)};
+  }
+  async function start(){
+    if(busy)return;
+    const input=inp.value;
+    term.textContent='';
+    if(!input.trim()&&!ZW_RE.test(input)){ZW_RE.lastIndex=0;log('> улика пустая. вставь текст в поле «Улика».','err');return}
+    ZW_RE.lastIndex=0;
+    const opts=readOpts();
+    if(!opts.ru&&!opts.en){opts.ru=opts.en=true;$('oru').checked=$('oen').checked=true}
+    busy=true;goB.disabled=true;stopB.disabled=false;led.classList.add('on');shownIds=new Set();
+    RUN=newRun(input,opts);window.__RUN=RUN;
+    topEl.textContent='';renderTop(false);
+    const t0=performance.now();
+    log('> КОМБАЙН ЗАПУЩЕН · улика: '+[...input].length+' симв. · слоёв: '+opts.depth+' · ключей: '+opts.keys.length,'sys');
+    phase.textContent='автоопределение';
+    const hints=showHints();
+    for(const h of hints){log('  ? '+h,'warm');if(!opts.fast)await nextFrame()}
+    const base=analyze(input.trim());
+    log('  исходный текст: читаемость '+base.score+(base.score>=55?' — уже похоже на обычный текст':''),'warm');
+    const L1=buildAttempts(input,opts,1).map(it=>({it,src:input,prefix:''}));
+    log('> СЛОЙ 1: '+L1.length+' попыток','sys');
+    phase.textContent='слой 1';
+    await exec(L1,1,3600);
+    if(opts.depth>=2&&!RUN.stop){
+      const cands=pickLayer2(RUN);
+      if(!cands.length)log('> СЛОЙ 2: нечего разворачивать дальше — результаты слоя 1 не похожи на новый шифр','sys');
+      else{
+        const L2=[];
+        for(const c of cands)for(const it of buildAttempts(c.text,opts,2))if(it.cat!=='skip')L2.push({it,src:c.text,prefix:c.chain});
+        log('> СЛОЙ 2: беру '+cands.length+' промежуточных результатов, '+L2.length+' попыток','sys');
+        for(const c of cands.slice(0,6))log('  ↳ '+c.chain+' │ '+prev(c.text,48),'warm');
+        phase.textContent='слой 2';
+        await exec(L2,2,4200);
+      }
+    }
+    renderTop(true);
+    const best=topList(RUN,1)[0];
+    const sec=((performance.now()-t0)/1000).toFixed(1);
+    if(RUN.stop)log('> ОСТАНОВЛЕНО пользователем. проверено '+RUN.tried+' попыток.','err');
+    else log('> ГОТОВО за '+sec+' с · попыток: '+RUN.tried+' · находок: '+RUN.hits,'sys');
+    if(best&&best.score>=HIT)log('> ЛУЧШИЙ ВАРИАНТ ['+best.score+'] '+best.chain+' │ '+prev(best.kind==='bin'?hexOf(best.bytes,16):best.text,90),'hit');
+    else log('> уверенной расшифровки нет. попробуй 2 слоя, другие ключи или проверь, весь ли текст скопирован.','warm');
+    const cur=document.createElement('div');const cs=document.createElement('span');cs.className='cursor';cur.appendChild(cs);term.appendChild(cur);term.scrollTop=term.scrollHeight;
+    phase.textContent=RUN.stop?'остановлено':'готово';
+    busy=false;goB.disabled=false;stopB.disabled=true;led.classList.remove('on');
+  }
+  goB.addEventListener('click',start);
+  stopB.addEventListener('click',()=>{if(RUN)RUN.stop=true});
+  $('clr').addEventListener('click',()=>{if(busy)return;inp.value='';exSel.value='';updLen();showHints();term.textContent='';boot();topEl.textContent='';
+    const e=document.createElement('div');e.className='empty';e.textContent='Здесь появятся варианты расшифровки.';topEl.appendChild(e);setProgIdle()});
+  function setProgIdle(){bar.style.width='0%';cdone.textContent='0';ctotal.textContent='0';chits.textContent='0';phase.textContent='ожидание';$('topinfo').textContent='топ-15'}
+  inp.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();start()}});
+  function boot(){
+    log('KRIPER2004 // ОТДЕЛ ДЕШИФРОВКИ // терминал готов','sys');
+    log('методов в наборе: 40+ · работает офлайн · данные не покидают страницу');
+    log('вставь улику слева и нажми «РАСШИФРОВАТЬ»');
+  }
+  boot();updLen();
+  window.__decoder={runSync,topList,buildExamples,analyze,detectHints,start};
+})()}
+if(typeof module!=='undefined'&&module.exports){module.exports={runSync,topList,buildExamples,analyze,detectHints,parseKeys,segText,hexOf}}
+</script>
+</body>
+</html>
